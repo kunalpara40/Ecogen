@@ -75,6 +75,19 @@ _LOW_COMPLEXITY_MARKERS = (
 )
 
 
+def matches_keyword(text: str, keyword: str) -> bool:
+    """Match a keyword or phrase on non-alphanumeric boundaries.
+
+    Unlike naive substring checks, this prevents 'api' matching 'capital'.
+    Unlike ``\\b``, it still works for symbols such as 'c++' and 'tl;dr'.
+    """
+    kw = keyword.strip().lower()
+    if not kw:
+        return False
+    pattern = rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])"
+    return re.search(pattern, text) is not None
+
+
 def analyze_prompt(prompt: str) -> PromptAnalysis:
     """Classify task category and complexity with minimal latency."""
     cleaned = prompt.strip()
@@ -83,10 +96,10 @@ def analyze_prompt(prompt: str) -> PromptAnalysis:
     word_count = len(words)
     signals: list[str] = []
 
-    # Category scoring
+    # Category scoring (whole-word/phrase boundary matching)
     scores: dict[str, int] = {}
     for category, keywords in _CATEGORY_KEYWORDS.items():
-        hits = [kw for kw in keywords if kw in lower]
+        hits = [kw for kw in keywords if matches_keyword(lower, kw)]
         if hits:
             scores[category] = len(hits)
             if len(hits) >= 2:
@@ -118,12 +131,12 @@ def analyze_prompt(prompt: str) -> PromptAnalysis:
         complexity_score += 1
         signals.append(f"medium_prompt({word_count}_words)")
 
-    high_hits = [m for m in _HIGH_COMPLEXITY_MARKERS if m in lower]
+    high_hits = [m for m in _HIGH_COMPLEXITY_MARKERS if matches_keyword(lower, m)]
     if high_hits:
         complexity_score += min(3, len(high_hits) + 1)
         signals.append(f"high_markers({', '.join(high_hits[:3])})")
 
-    low_hits = [m for m in _LOW_COMPLEXITY_MARKERS if m in lower]
+    low_hits = [m for m in _LOW_COMPLEXITY_MARKERS if matches_keyword(lower, m)]
     if low_hits:
         complexity_score -= min(2, len(low_hits))
         signals.append(f"low_markers({', '.join(low_hits[:2])})")

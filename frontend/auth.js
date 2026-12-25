@@ -58,6 +58,8 @@
       e.preventDefault();
       clearError();
       const full_name = document.getElementById("signup-name").value.trim();
+      const orgEl = document.getElementById("signup-org");
+      const organisation = orgEl ? orgEl.value.trim() : "Allianz";
       const email = document.getElementById("signup-email").value.trim();
       const password = document.getElementById("signup-password").value;
       const confirm = document.getElementById("signup-confirm").value;
@@ -86,7 +88,7 @@
         const resp = await fetch("/api/auth/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ full_name, email, password }),
+          body: JSON.stringify({ full_name, organisation, email, password }),
         });
         const data = await resp.json();
         if (!resp.ok) {

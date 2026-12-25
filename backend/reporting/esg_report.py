@@ -82,11 +82,15 @@ def _build_optimization_actions(summary: dict[str, Any], models: list[dict[str, 
     return actions
 
 
-def generate_esg_csv(records: list[dict[str, Any]]) -> bytes:
-    """Export raw request & sustainability records as UTF-8 CSV."""
+def generate_esg_csv(
+    records: list[dict[str, Any]],
+    assessments: list[dict[str, Any]] | None = None,
+) -> bytes:
+    """Export raw request & sustainability records (plus optional assessments/strategies) as UTF-8 CSV."""
     output = io.StringIO()
     columns = [
         "request_id",
+        "organisation",
         "timestamp",
         "session_id",
         "task_category",
@@ -109,6 +113,8 @@ def generate_esg_csv(records: list[dict[str, Any]]) -> bytes:
         "baseline_energy_kwh",
         "baseline_carbon_kg_co2e",
         "baseline_water_liters",
+        "execution_region",
+        "carbon_intensity_gco2_kwh",
         "metric_source",
         "calculation_method",
         "methodology_version",
@@ -121,6 +127,44 @@ def generate_esg_csv(records: list[dict[str, Any]]) -> bytes:
     writer.writeheader()
     for row in records:
         writer.writerow({k: row.get(k, "") if row.get(k) is not None else "" for k in columns})
+
+    if assessments:
+        output.write("\n# AI Application Assessments & Recommended Strategies (estimated)\n")
+        a_cols = [
+            "assessment_id",
+            "organisation",
+            "app_name",
+            "model_size",
+            "requests_per_day",
+            "region",
+            "yearly_energy_kwh",
+            "yearly_co2e_kg",
+            "yearly_water_liters",
+            "yearly_cost_usd",
+            "top_strategy",
+            "top_strategy_co2e_saved_kg",
+        ]
+        aw = csv.DictWriter(output, fieldnames=a_cols)
+        aw.writeheader()
+        for a in assessments:
+            strats = a.get("strategies") or []
+            top = max(strats, key=lambda s: s.get("estimated_yearly_co2e_saved_kg") or 0.0) if strats else {}
+            aw.writerow(
+                {
+                    "assessment_id": a.get("assessment_id", ""),
+                    "organisation": a.get("organisation", ""),
+                    "app_name": a.get("app_name", ""),
+                    "model_size": a.get("model_size", ""),
+                    "requests_per_day": a.get("requests_per_day", ""),
+                    "region": a.get("region") or "global_default",
+                    "yearly_energy_kwh": a.get("yearly_energy_kwh", ""),
+                    "yearly_co2e_kg": a.get("yearly_co2e_kg", ""),
+                    "yearly_water_liters": a.get("yearly_water_liters", ""),
+                    "yearly_cost_usd": a.get("yearly_cost_usd", ""),
+                    "top_strategy": top.get("title", ""),
+                    "top_strategy_co2e_saved_kg": top.get("estimated_yearly_co2e_saved_kg", ""),
+                }
+            )
     return output.getvalue().encode("utf-8")
 
 
@@ -132,6 +176,9 @@ def generate_esg_pdf(
     start_date: str | None,
     end_date: str | None,
     settings: Settings,
+    organisation: str | None = None,
+    assessments: list[dict[str, Any]] | None = None,
+    target_info: dict[str, Any] | None = None,
 ) -> bytes:
     """Generate a structured 9-section ESG-oriented PDF report."""
     buffer = io.BytesIO()
@@ -373,10 +420,60 @@ def generate_esg_pdf(
         )
         story.append(t_tbl)
 
-    # 6. Optimization Actions and Estimated Savings
-    story.append(Paragraph("6. Optimization Actions and Estimated Savings", h2))
+    # 6. Optimization Actions, Target Progress & Application Assessments
+    story.append(Paragraph("6. Optimization Actions, CO₂ Target &amp; Estimated Savings", h2))
+    if organisation:
+        story.append(Paragraph(f"<b>Organisation Scope:</b> {organisation}", body))
+    if target_info and target_info.get("configured"):
+        story.append(
+            Paragraph(
+                f"<b>CO₂ Reduction Target:</b> {target_info['target_reduction_pct']:.1f}% vs. baseline model "
+                f"| <b>Achieved (estimated):</b> "
+                f"{_fmt_num(target_info.get('achieved_reduction_pct'), 1, '%')} "
+                f"| <b>Progress:</b> {_fmt_num(target_info.get('progress_pct'), 1, '%')} "
+                f"({target_info.get('status', 'in_progress')}).",
+                body,
+            )
+        )
     for action in _build_optimization_actions(summary, models):
         story.append(Paragraph(f"• {action}", body))
+
+    if assessments:
+        story.append(Spacer(1, 5))
+        story.append(Paragraph("<b>Saved AI Application Assessments &amp; Top Strategies (Estimated)</b>", body))
+        as_rows = [["App Name", "Tier", "Req/Day", "Est. Yearly CO₂e (kg)", "Top Recommended Strategy"]]
+        for a in assessments[:12]:
+            strats = a.get("strategies") or []
+            top = max(strats, key=lambda s: s.get("estimated_yearly_co2e_saved_kg") or 0.0) if strats else None
+            top_txt = (
+                f"{top['title']} (~{top['estimated_yearly_co2e_saved_kg']} kg/yr saved, est.)"
+                if top
+                else "—"
+            )
+            as_rows.append(
+                [
+                    str(a.get("app_name", "")),
+                    str(a.get("model_size", "")),
+                    str(a.get("requests_per_day", "")),
+                    _fmt_num(a.get("yearly_co2e_kg"), 2),
+                    top_txt,
+                ]
+            )
+        as_tbl = Table(as_rows, colWidths=[3.4 * cm, 2.5 * cm, 1.8 * cm, 3.0 * cm, 6.7 * cm])
+        as_tbl.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), teal),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7.6),
+                    ("GRID", (0, 0), (-1, -1), 0.35, border_clr),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, slate_bg]),
+                    ("PADDING", (0, 0), (-1, -1), 3.8),
+                ]
+            )
+        )
+        story.append(as_tbl)
 
     # 7. Data Sources, Assumptions, Methodology & Limitations
     story.append(Paragraph("7. Data Sources, Assumptions, Calculation Methodology, and Limitations", h2))

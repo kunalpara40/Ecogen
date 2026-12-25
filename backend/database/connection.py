@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from .schema import REQUESTS_MIGRATION_COLUMNS, SCHEMA_SQL
+from .schema import REQUESTS_MIGRATION_COLUMNS, SCHEMA_SQL, USERS_MIGRATION_COLUMNS
 
 
 class Database:
@@ -42,7 +42,14 @@ class Database:
             for col_name, col_type in REQUESTS_MIGRATION_COLUMNS:
                 if col_name not in existing_cols:
                     conn.execute(f"ALTER TABLE requests ADD COLUMN {col_name} {col_type}")
+            existing_user_cols = {
+                row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+            }
+            for col_name, col_type in USERS_MIGRATION_COLUMNS:
+                if col_name not in existing_user_cols:
+                    conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_requests_region ON requests(execution_region);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_requests_org ON requests(organisation);")
             conn.commit()
         finally:
             if not self._is_memory:

@@ -15,7 +15,9 @@ def _make_client() -> TestClient:
         grok_api_key="",
         gemini_api_key="",
     )
-    return TestClient(create_app(settings))
+    client = TestClient(create_app(settings))
+    assert client.post("/api/auth/demo").status_code == 200
+    return client
 
 
 def test_score_to_grade_thresholds():

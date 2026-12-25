@@ -72,6 +72,8 @@
     if (target === "reports") {
       loadReportPreview();
       loadMethodology();
+      loadAssessments();
+      loadTargetProgress();
     }
     if (target === "settings") loadSettings();
   }
@@ -904,6 +906,21 @@
       $("meth-version").textContent = m.methodology_version || "v1.0.0";
       $("rep-disclaimer").textContent = m.disclaimer || "";
       const p = m.parameters || {};
+      const sources = m.factor_sources || {};
+      const sourceItems = Object.entries(sources)
+        .map(
+          ([key, s]) =>
+            `<li><strong>${escapeHtml(key)}</strong> <span class="tag ${
+              s.status === "assumption" ? "tag-warn" : "tag-est"
+            }">${escapeHtml(s.status)}</span> — ${escapeHtml(s.published_reference)} <em>(${escapeHtml(
+              s.configured_value_note
+            )})</em></li>`
+        )
+        .join("");
+      const verifyItems = (m.assumptions_to_verify || [])
+        .map((a) => `<li>${escapeHtml(a)}</li>`)
+        .join("");
+
       $("methodology-content").innerHTML = `
         <p><strong>Calculation Method:</strong> <code>${escapeHtml(m.calculation_method)}</code></p>
         <p><strong>Formulas:</strong><br/>
@@ -913,11 +930,15 @@
         </p>
         <p><strong>Configured Factors:</strong></p>
         <ul>
-          <li>Data-center PUE: <strong>${escapeHtml(p.datacenter_pue)}</strong></li>
+          <li>Data-center PUE: <strong>${escapeHtml(p.datacenter_pue)}</strong> <span class="tag tag-warn">assumption</span></li>
           <li>Global Grid Carbon Intensity: <strong>${escapeHtml(p.grid_carbon_intensity_kg_per_kwh)} kg CO₂e/kWh</strong> — ${escapeHtml(p.grid_carbon_intensity_source)}</li>
           <li>Water Factor: <strong>${p.water_liters_per_kwh != null ? `${p.water_liters_per_kwh} L/kWh` : "Disabled (unavailable)"}</strong> — ${escapeHtml(p.water_estimate_source)}</li>
           <li>Baseline Comparator Model: <strong>${escapeHtml(p.baseline_model_id)}</strong></li>
         </ul>
+        <p><strong>Published Sources &amp; Factor Status:</strong></p>
+        <ul>${sourceItems}</ul>
+        <p><strong>Assumptions Requiring Verification:</strong></p>
+        <ul>${verifyItems}</ul>
         <p><strong>Known Limitations:</strong></p>
         <ul>${(m.limitations || []).map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
     } catch {
@@ -938,6 +959,131 @@
   $("download-pdf-btn").addEventListener("click", () => triggerDownload("pdf"));
   $("download-csv-btn").addEventListener("click", () => triggerDownload("csv"));
   $("rep-preview-btn").addEventListener("click", loadReportPreview);
+
+  // 5b. CO2 TARGETS, ASSESSMENTS & CSV IMPORT
+  async function loadTargetProgress() {
+    const tag = $("target-status-tag");
+    const box = $("target-progress-box");
+    if (!tag || !box) return;
+    try {
+      const resp = await fetch("/api/targets");
+      if (!resp.ok) return;
+      const t = await resp.json();
+      if (!t.configured) {
+        tag.textContent = "Not set";
+        tag.className = "tag tag-neutral";
+        box.hidden = true;
+        return;
+      }
+      $("target-pct-input").value = t.target_reduction_pct;
+      if (t.note) $("target-note-input").value = t.note;
+      tag.textContent = t.status === "on_track" ? "On track" : t.status;
+      tag.className = `tag ${t.status === "on_track" ? "tag-ok" : "tag-warn"}`;
+      box.hidden = false;
+      box.textContent = `Target: ${t.target_reduction_pct}% CO₂e reduction vs baseline model · Achieved (est.): ${
+        t.achieved_reduction_pct != null ? `${t.achieved_reduction_pct}%` : "No data yet"
+      } · Progress: ${t.progress_pct != null ? `${t.progress_pct}%` : "—"}.`;
+    } catch {
+      tag.textContent = "Unavailable";
+    }
+  }
+
+  $("target-save-btn")?.addEventListener("click", async () => {
+    const pct = Number($("target-pct-input").value);
+    const note = $("target-note-input").value.trim();
+    const resp = await fetch("/api/targets", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_reduction_pct: pct, note: note || null }),
+    });
+    if (resp.ok) loadTargetProgress();
+  });
+
+  async function loadAssessments() {
+    const tbody = $("asmt-tbody");
+    if (!tbody) return;
+    try {
+      const resp = await fetch("/api/assessments");
+      if (!resp.ok) throw new Error("auth");
+      const data = await resp.json();
+      const items = data.assessments || [];
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No saved assessments yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items
+        .map((a) => {
+          const strats = a.strategies || [];
+          const top = strats.length
+            ? strats.reduce((best, s) =>
+                (s.estimated_yearly_co2e_saved_kg || 0) > (best.estimated_yearly_co2e_saved_kg || 0) ? s : best
+              )
+            : null;
+          return `
+          <tr>
+            <td><strong>${escapeHtml(a.app_name)}</strong></td>
+            <td>${escapeHtml(a.model_size)}</td>
+            <td class="num">${Number(a.requests_per_day).toLocaleString()}</td>
+            <td class="num">${fmtNum(a.monthly_co2e_kg, 2)}</td>
+            <td class="num">${fmtNum(a.yearly_co2e_kg, 2)}</td>
+            <td class="num">${a.yearly_cost_usd != null ? fmtNum(a.yearly_cost_usd, 2) : "—"}</td>
+            <td>${top ? `${escapeHtml(top.title)} (~${top.estimated_yearly_co2e_saved_kg} kg/yr saved)` : "—"}</td>
+          </tr>`;
+        })
+        .join("");
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Sign in to view assessments.</td></tr>`;
+    }
+  }
+
+  $("assessment-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("asmt-msg");
+    msg.textContent = "";
+    try {
+      const resp = await fetch("/api/assessments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          app_name: $("asmt-name").value.trim(),
+          model_size: $("asmt-size").value,
+          requests_per_day: Number($("asmt-rpd").value),
+          avg_input_tokens: Number($("asmt-in").value),
+          avg_output_tokens: Number($("asmt-out").value),
+          region: $("asmt-region").value.trim() || null,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || "Could not save assessment.");
+      msg.style.color = "var(--accent)";
+      msg.textContent = `Saved '${data.app_name}' — Est. ${data.yearly_co2e_kg} kg CO₂e/yr.`;
+      $("asmt-name").value = "";
+      loadAssessments();
+    } catch (err) {
+      msg.style.color = "var(--status-err)";
+      msg.textContent = err.message;
+    }
+  });
+
+  $("csv-upload-btn")?.addEventListener("click", async () => {
+    const fileInput = $("csv-file-input");
+    const msg = $("csv-result-msg");
+    if (!fileInput.files || !fileInput.files[0]) {
+      msg.textContent = "Select a CSV file first.";
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", fileInput.files[0]);
+    try {
+      const resp = await fetch("/api/import/csv", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || "Import failed.");
+      msg.textContent = `Imported ${data.imported} row(s), skipped ${data.skipped} (est. ${data.total_carbon_kg_co2e} kg CO₂e).`;
+      loadReportPreview();
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
 
   // 6. SETTINGS
   async function loadSettings() {

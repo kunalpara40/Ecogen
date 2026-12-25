@@ -77,3 +77,20 @@ def test_token_heuristic_handles_empty_and_text():
     assert estimate_tokens_heuristic("") == 0
     assert estimate_tokens_heuristic("   ") == 0
     assert estimate_tokens_heuristic("hello world") >= 1
+
+
+def test_methodology_includes_factor_sources_and_assumptions():
+    from backend.sustainability.methodology import build_methodology_summary
+
+    summary = build_methodology_summary(Settings(database_path=":memory:"))
+    assert "factor_sources" in summary
+    assert set(summary["factor_sources"].keys()) == {
+        "energy_per_token",
+        "datacenter_pue",
+        "grid_carbon_intensity",
+        "water_intensity",
+    }
+    assert summary["factor_sources"]["energy_per_token"]["status"] == "assumption"
+    assert summary["factor_sources"]["datacenter_pue"]["status"] == "assumption"
+    assert summary["factor_sources"]["water_intensity"]["status"] == "assumption"
+    assert len(summary["assumptions_to_verify"]) >= 4

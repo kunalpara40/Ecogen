@@ -24,11 +24,13 @@ SESSION_TTL_DAYS = 7
 PBKDF2_ITERATIONS = 120_000
 DEMO_EMAIL = "demo@ecogen-insight.local"
 DEMO_NAME = "Demo Reviewer"
+DEMO_ORG = "Allianz (Demo)"
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class SignupRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=120)
+    organisation: str = Field(default="Allianz", min_length=2, max_length=120)
     email: str = Field(..., min_length=5, max_length=254)
     password: str = Field(..., min_length=6, max_length=128)
 
@@ -61,9 +63,19 @@ def _public_user(row: dict[str, Any]) -> dict[str, Any]:
         "user_id": row["user_id"],
         "full_name": row["full_name"],
         "email": row["email"],
+        "organisation": row.get("organisation") or "Allianz",
         "is_demo": bool(row["is_demo"]),
         "created_at": row["created_at"],
     }
+
+
+def require_current_user(request: Request) -> dict[str, Any]:
+    """Dependency enforcing authenticated session for organisation-scoped data APIs."""
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    user = _get_session_user(request.app.state.db, token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required. Please sign in or use Try Demo.")
+    return user
 
 
 def _create_session(db, user_id: str, response: Response) -> str:
@@ -99,7 +111,7 @@ def _get_session_user(db, token: str | None) -> dict[str, Any] | None:
     try:
         row = conn.execute(
             """
-            SELECT u.user_id, u.full_name, u.email, u.is_demo, u.created_at, s.expires_at
+            SELECT u.user_id, u.full_name, u.email, u.organisation, u.is_demo, u.created_at, s.expires_at
             FROM user_sessions s
             JOIN users u ON u.user_id = s.user_id
             WHERE s.token = ?
@@ -123,8 +135,11 @@ def _get_session_user(db, token: str | None) -> dict[str, Any] | None:
 async def signup(payload: SignupRequest, request: Request, response: Response) -> dict[str, Any]:
     db = request.app.state.db
     full_name = payload.full_name.strip()
+    organisation = payload.organisation.strip() or "Allianz"
     if len(full_name) < 2:
         raise HTTPException(status_code=400, detail="Please enter your full name.")
+    if len(organisation) < 2:
+        raise HTTPException(status_code=400, detail="Please enter an organisation name.")
     email = _normalize_email(payload.email)
     if len(payload.password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
@@ -140,10 +155,10 @@ async def signup(payload: SignupRequest, request: Request, response: Response) -
             raise HTTPException(status_code=409, detail="An account with this email already exists.")
         conn.execute(
             """
-            INSERT INTO users (user_id, full_name, email, password_hash, password_salt, is_demo, created_at)
-            VALUES (?, ?, ?, ?, ?, 0, ?)
+            INSERT INTO users (user_id, full_name, email, password_hash, password_salt, organisation, is_demo, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?)
             """,
-            (user_id, full_name, email, pw_hash, pw_salt, created_at),
+            (user_id, full_name, email, pw_hash, pw_salt, organisation, created_at),
         )
         conn.commit()
     finally:
@@ -156,6 +171,7 @@ async def signup(payload: SignupRequest, request: Request, response: Response) -
             "user_id": user_id,
             "full_name": full_name,
             "email": email,
+            "organisation": organisation,
             "is_demo": False,
             "created_at": created_at,
         },
@@ -197,10 +213,10 @@ async def demo_login(request: Request, response: Response) -> dict[str, Any]:
             pw_hash, pw_salt = _hash_password(secrets.token_urlsafe(32))
             conn.execute(
                 """
-                INSERT INTO users (user_id, full_name, email, password_hash, password_salt, is_demo, created_at)
-                VALUES (?, ?, ?, ?, ?, 1, ?)
+                INSERT INTO users (user_id, full_name, email, password_hash, password_salt, organisation, is_demo, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?)
                 """,
-                (user_id, DEMO_NAME, DEMO_EMAIL, pw_hash, pw_salt, created_at),
+                (user_id, DEMO_NAME, DEMO_EMAIL, pw_hash, pw_salt, DEMO_ORG, created_at),
             )
             conn.commit()
             row = conn.execute("SELECT * FROM users WHERE user_id = ?", (user_id,)).fetchone()

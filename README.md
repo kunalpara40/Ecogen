@@ -69,3 +69,10 @@ Built strictly to the MVP scope in [`PRD (1).md`](PRD%20(1).md):
 ## Transparency & Limitations
 
 EcoGen Insight generates **ESG-oriented internal estimates**, not certified regulatory compliance filings. Hosted model providers generally do not expose physical per-request electricity or water telemetry, so environmental metrics are explicitly labeled `estimated` or `unavailable` (never `measured`). API keys stay strictly server-side in environment variables and are never logged or exposed to the browser.
+
+## One-Page Sustainability Framework: Measure → Evaluate → Reduce → Report
+
+1. **Measure** — Capture per-request token counts, latency, execution/scenario region, and external CSV usage logs (`POST /api/import/csv`; sample at `sample_data/ai_usage_sample.csv`). Every figure is explicitly labeled `estimated`, `provider_reported`, or `unavailable`.
+2. **Evaluate** — Assess individual Gen AI applications (`POST /api/assessments`) for monthly/yearly energy, CO₂e, water, and cost; compare saved assessments side by side; explore regional grid intensity via Carbon Intelligence; and view A–F Sustainability Health Check grades (`GET /api/analytics/health-check`).
+3. **Reduce** — Route prompts through the quality-constrained AI router (`balanced`, `eco_first`, `quality_first`) with cross-provider failover, and generate per-assessment reduction strategies (smaller model, shorter prompts, output caps, caching, lower-carbon region) with explicit baselines and assumptions.
+4. **Report** — Isolate data per authenticated organisation (Allianz and client companies), track CO₂ reduction targets (`GET/PUT /api/targets`), and export deterministic 9-section PDF and CSV ESG-oriented reports (`GET /api/reports/esg`) including methodology, assumptions, and limitations.

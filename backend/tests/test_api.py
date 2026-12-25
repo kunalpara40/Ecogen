@@ -6,7 +6,7 @@ from backend.config import Settings
 from backend.main import create_app
 
 
-def _make_client(**overrides) -> TestClient:
+def _make_client(authenticated: bool = True, **overrides) -> TestClient:
     defaults = {
         "database_path": ":memory:",
         "demo_mode": True,
@@ -16,7 +16,10 @@ def _make_client(**overrides) -> TestClient:
     }
     defaults.update(overrides)
     app = create_app(Settings(**defaults))
-    return TestClient(app)
+    client = TestClient(app)
+    if authenticated:
+        assert client.post("/api/auth/demo").status_code == 200
+    return client
 
 
 def test_health_and_frontend_served():

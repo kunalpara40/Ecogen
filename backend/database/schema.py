@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS requests (
     execution_region TEXT,
     region_label_type TEXT,
     carbon_intensity_gco2_kwh REAL,
-    carbon_intensity_source TEXT
+    carbon_intensity_source TEXT,
+    organisation TEXT NOT NULL DEFAULT 'Allianz'
 );
 
 CREATE TABLE IF NOT EXISTS carbon_intensity_cache (
@@ -63,8 +64,17 @@ CREATE TABLE IF NOT EXISTS users (
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     password_salt TEXT NOT NULL,
+    organisation TEXT NOT NULL DEFAULT 'Allianz',
     is_demo INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS co2_targets (
+    organisation TEXT PRIMARY KEY,
+    target_reduction_pct REAL NOT NULL,
+    baseline_yearly_co2e_kg REAL,
+    note TEXT,
+    updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS user_sessions (
@@ -75,11 +85,37 @@ CREATE TABLE IF NOT EXISTS user_sessions (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS app_assessments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    assessment_id TEXT NOT NULL UNIQUE,
+    organisation TEXT NOT NULL,
+    app_name TEXT NOT NULL,
+    model_size TEXT NOT NULL,
+    requests_per_day INTEGER NOT NULL,
+    avg_input_tokens INTEGER NOT NULL,
+    avg_output_tokens INTEGER NOT NULL,
+    region TEXT,
+    carbon_intensity_gco2_kwh REAL NOT NULL,
+    carbon_intensity_source TEXT NOT NULL,
+    monthly_energy_kwh REAL NOT NULL,
+    yearly_energy_kwh REAL NOT NULL,
+    monthly_co2e_kg REAL NOT NULL,
+    yearly_co2e_kg REAL NOT NULL,
+    monthly_water_liters REAL,
+    yearly_water_liters REAL,
+    monthly_cost_usd REAL,
+    yearly_cost_usd REAL,
+    data_quality TEXT NOT NULL,
+    strategies_json TEXT,
+    created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_requests_timestamp ON requests(timestamp);
 CREATE INDEX IF NOT EXISTS idx_requests_model ON requests(selected_model);
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status);
 CREATE INDEX IF NOT EXISTS idx_requests_session ON requests(session_id);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_assessments_org ON app_assessments(organisation);
 """
 
 # Safe additive migrations for existing SQLite databases created before regional carbon tracking.
@@ -88,4 +124,9 @@ REQUESTS_MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
     ("region_label_type", "TEXT"),
     ("carbon_intensity_gco2_kwh", "REAL"),
     ("carbon_intensity_source", "TEXT"),
+    ("organisation", "TEXT NOT NULL DEFAULT 'Allianz'"),
+)
+
+USERS_MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("organisation", "TEXT NOT NULL DEFAULT 'Allianz'"),
 )

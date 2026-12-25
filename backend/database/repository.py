@@ -34,7 +34,8 @@ class RequestRepository:
             energy_kwh, carbon_kg_co2e, water_liters, estimated_cost_usd,
             baseline_model, baseline_energy_kwh, baseline_carbon_kg_co2e, baseline_water_liters,
             metric_source, calculation_method, methodology_version, data_quality, is_simulated,
-            execution_region, region_label_type, carbon_intensity_gco2_kwh, carbon_intensity_source
+            execution_region, region_label_type, carbon_intensity_gco2_kwh, carbon_intensity_source,
+            organisation
         ) VALUES (
             ?, ?, ?, ?, ?, ?,
             ?, ?, ?, ?, ?,
@@ -43,7 +44,8 @@ class RequestRepository:
             ?, ?, ?, ?,
             ?, ?, ?, ?,
             ?, ?, ?, ?, ?,
-            ?, ?, ?, ?
+            ?, ?, ?, ?,
+            ?
         )
         """
         params = (
@@ -85,6 +87,7 @@ class RequestRepository:
             record.get("region_label_type"),
             record.get("carbon_intensity_gco2_kwh"),
             record.get("carbon_intensity_source"),
+            record.get("organisation") or "Allianz",
         )
         conn = self.db.connect()
         try:
@@ -100,10 +103,14 @@ class RequestRepository:
         end_date: str | None = None,
         model: str | None = None,
         status: str | None = None,
+        organisation: str | None = None,
     ) -> tuple[str, list[Any]]:
         clauses: list[str] = []
         params: list[Any] = []
         start_iso, end_iso = _date_bounds(start_date, end_date)
+        if organisation:
+            clauses.append("organisation = ?")
+            params.append(organisation)
         if start_iso:
             clauses.append("timestamp >= ?")
             params.append(start_iso)
@@ -126,8 +133,9 @@ class RequestRepository:
         model: str | None = None,
         status: str | None = None,
         limit: int = 100,
+        organisation: str | None = None,
     ) -> list[dict[str, Any]]:
-        where_sql, params = self._build_where(start_date, end_date, model, status)
+        where_sql, params = self._build_where(start_date, end_date, model, status, organisation)
         sql = f"""
         SELECT * FROM requests
         {where_sql}
@@ -143,8 +151,13 @@ class RequestRepository:
             if not self.db._is_memory:
                 conn.close()
 
-    def get_summary(self, start_date: str | None = None, end_date: str | None = None) -> dict[str, Any]:
-        where_sql, params = self._build_where(start_date, end_date)
+    def get_summary(
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        organisation: str | None = None,
+    ) -> dict[str, Any]:
+        where_sql, params = self._build_where(start_date, end_date, organisation=organisation)
         agg_sql = f"""
         SELECT
             COUNT(*) AS total_requests,
@@ -260,8 +273,13 @@ class RequestRepository:
             "task_breakdown": task_breakdown,
         }
 
-    def get_model_breakdown(self, start_date: str | None = None, end_date: str | None = None) -> list[dict[str, Any]]:
-        where_sql, params = self._build_where(start_date, end_date)
+    def get_model_breakdown(
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        organisation: str | None = None,
+    ) -> list[dict[str, Any]]:
+        where_sql, params = self._build_where(start_date, end_date, organisation=organisation)
         sql = f"""
         SELECT
             selected_model AS model_id,

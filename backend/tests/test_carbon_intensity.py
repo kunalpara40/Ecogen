@@ -34,7 +34,9 @@ def _make_client(**overrides) -> TestClient:
         "google_maps_api_key": "",
     }
     defaults.update(overrides)
-    return TestClient(create_app(Settings(**defaults)))
+    client = TestClient(create_app(Settings(**defaults)))
+    assert client.post("/api/auth/demo").status_code == 200
+    return client
 
 
 def test_classify_intensity_and_emissions_formula():

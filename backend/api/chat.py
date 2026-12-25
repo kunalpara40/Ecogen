@@ -7,9 +7,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from backend.api.auth import require_current_user
 from backend.sustainability.estimator import estimate_impact, estimate_tokens_heuristic
 from backend.sustainability.methodology import PROVENANCE_ESTIMATED, PROVENANCE_UNAVAILABLE
 
@@ -41,7 +42,11 @@ def _format_prompt_ref(prompt: str, mode: str) -> str:
 
 
 @router.post("/chat")
-async def chat_endpoint(payload: ChatRequest, request: Request) -> dict[str, Any]:
+async def chat_endpoint(
+    payload: ChatRequest,
+    request: Request,
+    current_user: dict[str, Any] = Depends(require_current_user),
+) -> dict[str, Any]:
     state = request.app.state
     settings = state.settings
     model_router = state.router
@@ -221,6 +226,7 @@ async def chat_endpoint(payload: ChatRequest, request: Request) -> dict[str, Any
         "region_label_type": region_label_type,
         "carbon_intensity_gco2_kwh": ci_gco2_kwh,
         "carbon_intensity_source": ci_source,
+        "organisation": current_user["organisation"],
     }
     repo.save_request(record)
 

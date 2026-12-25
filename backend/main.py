@@ -12,9 +12,11 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.agent.router import ModelRouter
 from backend.api.analytics import router as analytics_router
+from backend.api.assessments import router as assessments_router
 from backend.api.auth import router as auth_router
 from backend.api.carbon_intensity import router as carbon_intensity_router
 from backend.api.chat import router as chat_router
+from backend.api.imports import router as imports_router
 from backend.api.reports import router as reports_router
 from backend.config import PROJECT_ROOT, Settings, get_settings
 from backend.database.connection import Database
@@ -60,6 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.carbon_intensity_service = carbon_intensity_service
 
     app.include_router(auth_router)
+    app.include_router(assessments_router)
+    app.include_router(imports_router)
     app.include_router(chat_router)
     app.include_router(analytics_router)
     app.include_router(reports_router)
