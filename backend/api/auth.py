@@ -17,6 +17,8 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from backend.sustainability.demo_seed import seed_demo_data_if_empty
+
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 SESSION_COOKIE_NAME = "ecogen_session"
@@ -33,6 +35,16 @@ class SignupRequest(BaseModel):
     organisation: str = Field(default="Allianz", min_length=2, max_length=120)
     email: str = Field(..., min_length=5, max_length=254)
     password: str = Field(..., min_length=6, max_length=128)
+    invite_code: str | None = Field(default=None, max_length=128)
+
+
+def _normalize_org_name(name: str) -> str:
+    return " ".join(name.strip().split())
+
+
+def _normalize_org_key(name: str) -> str:
+    """Case-insensitive, whitespace-collapsed key so '  aLLiAnZ ' matches 'Allianz'."""
+    return _normalize_org_name(name).lower()
 
 
 class LoginRequest(BaseModel):
@@ -135,7 +147,8 @@ def _get_session_user(db, token: str | None) -> dict[str, Any] | None:
 async def signup(payload: SignupRequest, request: Request, response: Response) -> dict[str, Any]:
     db = request.app.state.db
     full_name = payload.full_name.strip()
-    organisation = payload.organisation.strip() or "Allianz"
+    organisation = _normalize_org_name(payload.organisation) or "Allianz"
+    org_key = _normalize_org_key(organisation)
     if len(full_name) < 2:
         raise HTTPException(status_code=400, detail="Please enter your full name.")
     if len(organisation) < 2:
@@ -147,18 +160,49 @@ async def signup(payload: SignupRequest, request: Request, response: Response) -
     pw_hash, pw_salt = _hash_password(payload.password)
     user_id = f"usr_{uuid.uuid4().hex[:12]}"
     created_at = datetime.now(timezone.utc).isoformat()
+    created_invite_code: str | None = None
 
     conn = db.connect()
     try:
-        existing = conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
-        if existing:
+        existing_email = conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
+        if existing_email:
             raise HTTPException(status_code=409, detail="An account with this email already exists.")
+
+        # Enforce invite code when joining any existing organisation (case & whitespace insensitive)
+        org_row = conn.execute(
+            "SELECT org_key, name, invite_code FROM organisations WHERE org_key = ?",
+            (org_key,),
+        ).fetchone()
+
+        if org_row:
+            supplied_code = (payload.invite_code or "").strip()
+            if not supplied_code or not hmac.compare_digest(supplied_code, org_row["invite_code"]):
+                raise HTTPException(
+                    status_code=403,
+                    detail="An organisation with this name already exists. A valid invite code is required to join it.",
+                )
+            canonical_org_name = org_row["name"]
+        else:
+            # Guard against legacy users created before the organisations table existed
+            legacy_users = conn.execute("SELECT organisation FROM users").fetchall()
+            if any(_normalize_org_key(r["organisation"] or "") == org_key for r in legacy_users):
+                raise HTTPException(
+                    status_code=403,
+                    detail="An organisation with this name already exists. A valid invite code is required to join it.",
+                )
+            created_invite_code = secrets.token_urlsafe(9)
+            canonical_org_name = organisation
+            conn.execute(
+                "INSERT INTO organisations (org_key, name, invite_code, created_at) VALUES (?, ?, ?, ?)",
+                (org_key, canonical_org_name, created_invite_code, created_at),
+            )
+
         conn.execute(
             """
             INSERT INTO users (user_id, full_name, email, password_hash, password_salt, organisation, is_demo, created_at)
             VALUES (?, ?, ?, ?, ?, ?, 0, ?)
             """,
-            (user_id, full_name, email, pw_hash, pw_salt, organisation, created_at),
+            (user_id, full_name, email, pw_hash, pw_salt, canonical_org_name, created_at),
         )
         conn.commit()
     finally:
@@ -166,17 +210,20 @@ async def signup(payload: SignupRequest, request: Request, response: Response) -
             conn.close()
 
     _create_session(db, user_id, response)
-    return {
+    result: dict[str, Any] = {
         "user": {
             "user_id": user_id,
             "full_name": full_name,
             "email": email,
-            "organisation": organisation,
+            "organisation": canonical_org_name,
             "is_demo": False,
             "created_at": created_at,
         },
         "redirect": "/dashboard",
     }
+    if created_invite_code:
+        result["invite_code"] = created_invite_code
+    return result
 
 
 @router.post("/login")
@@ -202,9 +249,15 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
 @router.post("/demo")
 async def demo_login(request: Request, response: Response) -> dict[str, Any]:
     """One-click demo access without account creation (for reviewers / HR)."""
-    db = request.app.state.db
+    state = request.app.state
+    db = state.db
     conn = db.connect()
     try:
+        org_key = _normalize_org_key(DEMO_ORG)
+        conn.execute(
+            "INSERT OR IGNORE INTO organisations (org_key, name, invite_code, created_at) VALUES (?, ?, ?, ?)",
+            (org_key, DEMO_ORG, secrets.token_urlsafe(24), datetime.now(timezone.utc).isoformat()),
+        )
         row = conn.execute("SELECT * FROM users WHERE email = ?", (DEMO_EMAIL,)).fetchone()
         if not row:
             user_id = "usr_demo_reviewer"
@@ -220,13 +273,21 @@ async def demo_login(request: Request, response: Response) -> dict[str, Any]:
             )
             conn.commit()
             row = conn.execute("SELECT * FROM users WHERE user_id = ?", (user_id,)).fetchone()
+        else:
+            conn.commit()
         user = dict(row)
     finally:
         if not db._is_memory:
             conn.close()
 
+    seeded = seed_demo_data_if_empty(
+        db=db,
+        repo=state.repo,
+        settings=state.settings,
+        organisation=user["organisation"],
+    )
     _create_session(db, user["user_id"], response)
-    return {"user": _public_user(user), "redirect": "/dashboard"}
+    return {"user": _public_user(user), "demo_sample_seeded": seeded, "redirect": "/dashboard"}
 
 
 @router.post("/logout")

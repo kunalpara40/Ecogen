@@ -19,7 +19,18 @@ def _make_client() -> TestClient:
             )
         )
     )
-    assert client.post("/api/auth/demo").status_code == 200
+    assert (
+        client.post(
+            "/api/auth/signup",
+            json={
+                "full_name": "Assess User",
+                "organisation": "Assess Org",
+                "email": "assess@example.com",
+                "password": "password123",
+            },
+        ).status_code
+        == 200
+    )
     return client
 
 

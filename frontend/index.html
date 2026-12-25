@@ -84,6 +84,14 @@
 
         <div class="nav-group-label">Governance</div>
 
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="assessments" title="Assessments">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="2.5" width="13" height="13" rx="2"></rect>
+            <path d="M5.5 9l2 2 5-5"></path>
+          </svg>
+          <span class="nav-label">Assessments</span>
+        </button>
+
         <button class="nav-btn" role="tab" aria-selected="false" data-tab="recommendations" title="Recommendations">
           <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"
             stroke-linecap="round" stroke-linejoin="round">
@@ -723,6 +731,130 @@
           </div>
         </section>
 
+        <!-- 4B. ASSESS AN AI APPLICATION -->
+        <section id="tab-assessments" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Assess an AI Application</h1>
+              <p class="page-desc">Estimate monthly &amp; yearly energy, CO₂e, water, and cost for any Gen AI app, review reduction strategies, compare two saved assessments, or import CSV logs.</p>
+            </div>
+            <div class="page-actions">
+              <a href="/api/import/sample" class="btn btn-secondary btn-sm">Download Sample CSV</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>New Application Assessment</h2>
+                <p class="panel-sub">All outputs are labeled <code>estimated</code> with stated assumptions and baseline.</p>
+              </div>
+            </div>
+            <form id="assessment-form" class="gw-form">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Application Name</span>
+                  <input type="text" id="asmt-name" placeholder="e.g., Claims Summarizer" required />
+                </label>
+                <label class="field">
+                  <span>Model Size Tier</span>
+                  <select id="asmt-size">
+                    <option value="edge-tiny">Small / Edge (&lt;3B class)</option>
+                    <option value="efficient-small">Compact Hosted (7B–8B / mini)</option>
+                    <option value="balanced-medium" selected>Balanced Mid-Tier (14B–32B)</option>
+                    <option value="large-flagship">Large Flagship (70B+ / frontier)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Requests / Day</span>
+                  <input type="number" id="asmt-rpd" value="1000" min="1" required />
+                </label>
+                <label class="field">
+                  <span>Region (Optional Scenario)</span>
+                  <input type="text" id="asmt-region" placeholder="e.g., DE, FR, IN-NO" />
+                </label>
+                <label class="field">
+                  <span>Avg Input Tokens</span>
+                  <input type="number" id="asmt-in" value="500" min="0" required />
+                </label>
+                <label class="field">
+                  <span>Avg Output Tokens</span>
+                  <input type="number" id="asmt-out" value="300" min="0" required />
+                </label>
+              </div>
+              <div class="form-footer">
+                <span class="error-text" id="asmt-msg"></span>
+                <button type="submit" class="btn btn-primary btn-sm">Assess &amp; Save</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Compare Two Saved Assessments</h2>
+                <p class="panel-sub">Select Assessment A as the baseline and compare against Assessment B (estimated).</p>
+              </div>
+            </div>
+            <div class="toolbar-row" style="margin-bottom:12px;">
+              <label class="field inline-field" style="flex:1;min-width:200px;">
+                <span>Baseline (Assessment A)</span>
+                <select id="asmt-cmp-a"><option value="">Select assessment...</option></select>
+              </label>
+              <label class="field inline-field" style="flex:1;min-width:200px;">
+                <span>Comparison (Assessment B)</span>
+                <select id="asmt-cmp-b"><option value="">Select assessment...</option></select>
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="asmt-cmp-btn">Compare Assessments</button>
+            </div>
+            <div id="asmt-cmp-result" class="callout-soft" hidden></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Import External AI Usage CSV</h2>
+                <p class="panel-sub">Measure usage logs exported from other AI applications.</p>
+              </div>
+            </div>
+            <div class="toolbar-row">
+              <label class="field inline-field" style="flex:1;">
+                <span>Select CSV File</span>
+                <input type="file" id="csv-file-input" accept=".csv" />
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="csv-upload-btn">Upload CSV</button>
+              <span class="mono-muted" id="csv-result-msg"></span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Saved Assessments &amp; Top Strategies</h2>
+                <p class="panel-sub">Every figure is explicitly labeled as estimated.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>Tier</th>
+                    <th class="num">Req/Day</th>
+                    <th class="num">Monthly CO₂e (kg)</th>
+                    <th class="num">Yearly CO₂e (kg)</th>
+                    <th class="num">Yearly Cost ($)</th>
+                    <th>Top Strategy (est.)</th>
+                  </tr>
+                </thead>
+                <tbody id="asmt-tbody">
+                  <tr><td colspan="7" class="empty-cell">No saved assessments yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- 5. RECOMMENDATIONS -->
         <section id="tab-recommendations" class="tab-panel" role="tabpanel">
           <div class="page-head">
@@ -820,85 +952,6 @@
               <button type="button" class="btn btn-primary btn-sm" id="target-save-btn">Save Target</button>
             </div>
             <div id="target-progress-box" class="callout-soft" hidden></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Assess an AI Application &amp; CSV Import</h2>
-                <p class="panel-sub">Estimate monthly &amp; yearly energy, CO₂e, water, and cost for any Gen AI app,
-                  compare two, or import CSV logs.</p>
-              </div>
-              <a href="/api/import/sample" class="btn btn-secondary btn-sm">Download Sample CSV</a>
-            </div>
-
-            <form id="assessment-form" class="gw-form" style="margin-bottom:16px;">
-              <div class="form-row-2">
-                <label class="field">
-                  <span>Application Name</span>
-                  <input type="text" id="asmt-name" placeholder="e.g., Claims Summarizer" required />
-                </label>
-                <label class="field">
-                  <span>Model Size Tier</span>
-                  <select id="asmt-size">
-                    <option value="edge-tiny">Small / Edge (&lt;3B class)</option>
-                    <option value="efficient-small">Compact Hosted (7B–8B / mini)</option>
-                    <option value="balanced-medium" selected>Balanced Mid-Tier (14B–32B)</option>
-                    <option value="large-flagship">Large Flagship (70B+ / frontier)</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span>Requests / Day</span>
-                  <input type="number" id="asmt-rpd" value="1000" min="1" required />
-                </label>
-                <label class="field">
-                  <span>Region (Optional Scenario)</span>
-                  <input type="text" id="asmt-region" placeholder="e.g., DE, FR, IN-NO" />
-                </label>
-                <label class="field">
-                  <span>Avg Input Tokens</span>
-                  <input type="number" id="asmt-in" value="500" min="0" required />
-                </label>
-                <label class="field">
-                  <span>Avg Output Tokens</span>
-                  <input type="number" id="asmt-out" value="300" min="0" required />
-                </label>
-              </div>
-              <div class="form-footer">
-                <span class="error-text" id="asmt-msg"></span>
-                <button type="submit" class="btn btn-primary btn-sm">Assess &amp; Save</button>
-              </div>
-            </form>
-
-            <div class="toolbar-row" style="margin-bottom:12px;">
-              <label class="field inline-field" style="flex:1;">
-                <span>Import External AI Usage CSV</span>
-                <input type="file" id="csv-file-input" accept=".csv" />
-              </label>
-              <button type="button" class="btn btn-secondary btn-sm" id="csv-upload-btn">Upload CSV</button>
-              <span class="mono-muted" id="csv-result-msg"></span>
-            </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Application</th>
-                    <th>Tier</th>
-                    <th class="num">Req/Day</th>
-                    <th class="num">Monthly CO₂e (kg)</th>
-                    <th class="num">Yearly CO₂e (kg)</th>
-                    <th class="num">Yearly Cost ($)</th>
-                    <th>Top Strategy (est.)</th>
-                  </tr>
-                </thead>
-                <tbody id="asmt-tbody">
-                  <tr>
-                    <td colspan="7" class="empty-cell">No saved assessments yet.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </div>
 
           <div class="panel">

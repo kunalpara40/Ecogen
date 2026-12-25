@@ -16,7 +16,18 @@ def _make_client() -> TestClient:
         gemini_api_key="",
     )
     client = TestClient(create_app(settings))
-    assert client.post("/api/auth/demo").status_code == 200
+    assert (
+        client.post(
+            "/api/auth/signup",
+            json={
+                "full_name": "HC User",
+                "organisation": "HC Org",
+                "email": "hc@example.com",
+                "password": "password123",
+            },
+        ).status_code
+        == 200
+    )
     return client
 
 

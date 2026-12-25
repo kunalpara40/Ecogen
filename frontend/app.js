@@ -12,6 +12,7 @@
     gateway: "AI Gateway",
     "carbon-map": "Carbon Intelligence",
     analytics: "Analytics",
+    assessments: "Assessments",
     recommendations: "Recommendations",
     reports: "ESG Reports",
     settings: "Settings",
@@ -68,6 +69,7 @@
     if (target === "overview") loadOverview();
     if (target === "gateway") renderChatThread();
     if (target === "analytics") loadAnalytics();
+    if (target === "assessments") loadAssessments();
     if (target === "recommendations") loadRecommendations();
     if (target === "reports") {
       loadReportPreview();
@@ -1007,6 +1009,19 @@
       if (!resp.ok) throw new Error("auth");
       const data = await resp.json();
       const items = data.assessments || [];
+      const cmpA = $("asmt-cmp-a");
+      const cmpB = $("asmt-cmp-b");
+      if (cmpA && cmpB) {
+        const opts = items
+          .map((a) => `<option value="${escapeHtml(a.assessment_id)}">${escapeHtml(a.app_name)} (${escapeHtml(a.model_size)})</option>`)
+          .join("");
+        cmpA.innerHTML = `<option value="">Select assessment...</option>${opts}`;
+        cmpB.innerHTML = `<option value="">Select assessment...</option>${opts}`;
+        if (items.length >= 2) {
+          cmpA.value = items[0].assessment_id;
+          cmpB.value = items[1].assessment_id;
+        }
+      }
       if (!items.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No saved assessments yet.</td></tr>`;
         return;
@@ -1035,6 +1050,38 @@
       tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Sign in to view assessments.</td></tr>`;
     }
   }
+
+  $("asmt-cmp-btn")?.addEventListener("click", async () => {
+    const idA = $("asmt-cmp-a")?.value;
+    const idB = $("asmt-cmp-b")?.value;
+    const box = $("asmt-cmp-result");
+    if (!box) return;
+    if (!idA || !idB || idA === idB) {
+      box.hidden = false;
+      box.textContent = "Please select two distinct saved assessments to compare.";
+      return;
+    }
+    try {
+      const resp = await fetch(
+        `/api/assessments/compare?id_a=${encodeURIComponent(idA)}&id_b=${encodeURIComponent(idB)}`
+      );
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || "Comparison failed.");
+      const c = data.comparison;
+      box.hidden = false;
+      box.innerHTML = `
+        <strong>${escapeHtml(c.compared_app_name)}</strong> vs. baseline <strong>${escapeHtml(c.baseline_app_name)}</strong>
+        <span class="tag tag-est" style="margin-left:6px;">estimated</span><br/>
+        Yearly CO₂e diff: <strong>${fmtNum(c.yearly_co2e_diff_kg, 2, " kg")}</strong>
+        (${c.yearly_co2e_reduction_pct != null ? `${c.yearly_co2e_reduction_pct}% reduction` : "—"}) ·
+        Energy diff: <strong>${fmtNum(c.yearly_energy_diff_kwh, 2, " kWh")}</strong> ·
+        Cost diff: <strong>${c.yearly_cost_diff_usd != null ? `$${fmtNum(c.yearly_cost_diff_usd, 2)}` : "—"}</strong><br/>
+        <span class="mono-muted">${escapeHtml(c.note)}</span>`;
+    } catch (err) {
+      box.hidden = false;
+      box.textContent = err.message || "Unable to compare assessments.";
+    }
+  });
 
   $("assessment-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

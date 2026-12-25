@@ -69,6 +69,13 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS organisations (
+    org_key TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    invite_code TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS co2_targets (
     organisation TEXT PRIMARY KEY,
     target_reduction_pct REAL NOT NULL,

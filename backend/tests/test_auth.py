@@ -106,8 +106,87 @@ def test_one_click_demo_login():
     assert r.status_code == 200
     data = r.json()
     assert data["user"]["is_demo"] is True
+    assert data["demo_sample_seeded"] is True
     assert data["redirect"] == "/dashboard"
 
     me = client.get("/api/auth/me")
     assert me.status_code == 200
     assert me.json()["user"]["is_demo"] is True
+
+    # Sample data is clearly labeled as sample / estimated
+    summary = client.get("/api/analytics/summary").json()
+    assert summary["total_requests"] >= 5
+    assert summary["simulated_requests"] == summary["total_requests"]
+    reqs = client.get("/api/requests?limit=10").json()["records"]
+    assert all("sample" in r["data_quality"].lower() for r in reqs)
+    asmts = client.get("/api/assessments").json()["assessments"]
+    assert len(asmts) >= 2
+    assert all("[Sample]" in a["app_name"] for a in asmts)
+
+
+def test_signup_requires_invite_code_for_existing_organisation():
+    app = create_app(
+        Settings(
+            database_path=":memory:",
+            demo_mode=True,
+            ollama_enabled=False,
+            grok_api_key="",
+            gemini_api_key="",
+        )
+    )
+    owner = TestClient(app)
+    intruder = TestClient(app)
+    teammate = TestClient(app)
+
+    # Creator creates a new organisation and receives an invite code
+    created = owner.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Org Owner",
+            "organisation": "Allianz",
+            "email": "owner@allianz.example",
+            "password": "password123",
+        },
+    )
+    assert created.status_code == 200
+    invite_code = created.json().get("invite_code")
+    assert invite_code
+
+    # Cannot join with different capitals or extra spaces and NO invite code
+    no_code = intruder.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Intruder",
+            "organisation": "  aLLiAnZ   ",
+            "email": "intruder@example.com",
+            "password": "password123",
+        },
+    )
+    assert no_code.status_code == 403
+
+    # Cannot join with a wrong invite code
+    wrong_code = intruder.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Intruder",
+            "organisation": "allianz",
+            "email": "intruder2@example.com",
+            "password": "password123",
+            "invite_code": "wrong-code",
+        },
+    )
+    assert wrong_code.status_code == 403
+
+    # Can join with the valid invite code (even with casing/spaces)
+    ok_join = teammate.post(
+        "/api/auth/signup",
+        json={
+            "full_name": "Teammate",
+            "organisation": "  ALLIANZ ",
+            "email": "teammate@allianz.example",
+            "password": "password123",
+            "invite_code": invite_code,
+        },
+    )
+    assert ok_join.status_code == 200
+    assert ok_join.json()["user"]["organisation"] == "Allianz"

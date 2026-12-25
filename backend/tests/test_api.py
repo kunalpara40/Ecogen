@@ -18,7 +18,16 @@ def _make_client(authenticated: bool = True, **overrides) -> TestClient:
     app = create_app(Settings(**defaults))
     client = TestClient(app)
     if authenticated:
-        assert client.post("/api/auth/demo").status_code == 200
+        r = client.post(
+            "/api/auth/signup",
+            json={
+                "full_name": "Test User",
+                "organisation": "Test Org",
+                "email": "test@example.com",
+                "password": "password123",
+            },
+        )
+        assert r.status_code == 200
     return client
 
 
