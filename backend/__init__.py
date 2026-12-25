@@ -1,0 +1,1 @@
+"""EcoGen Insight backend package."""

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoGen Insight — Enterprise AI Sustainability Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4c-6.5 0-11 3.5-11 10 0 1 .2 1.8.5 2.5C12 16 16 12 16 4Z"></path>
+              <path d="M5 15l6-6"></path>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-name">EcoGen Insight</span>
+            <span class="brand-tag">Sustainability Ops</span>
+          </div>
+        </div>
+        <button type="button" class="sidebar-collapse-btn" id="collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="10 3 5 8 10 13"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" role="tablist" aria-label="Application sections">
+        <div class="nav-group-label">Platform</div>
+
+        <button class="nav-btn active" role="tab" aria-selected="true" data-tab="overview" title="Overview">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="6" height="6" rx="1"></rect>
+            <rect x="10" y="2" width="6" height="6" rx="1"></rect>
+            <rect x="2" y="10" width="6" height="6" rx="1"></rect>
+            <rect x="10" y="10" width="6" height="6" rx="1"></rect>
+          </svg>
+          <span class="nav-label">Overview</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="gateway" title="AI Gateway">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5h10M9 2l3 3-3 3"></path>
+            <path d="M16 13H6M9 10l-3 3 3 3"></path>
+          </svg>
+          <span class="nav-label">AI Gateway</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="carbon-map" title="Carbon Intelligence">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="9" r="7"></circle>
+            <path d="M2 9h14"></path>
+            <path d="M9 2a10.5 10.5 0 0 1 2.8 7A10.5 10.5 0 0 1 9 16a10.5 10.5 0 0 1-2.8-7A10.5 10.5 0 0 1 9 2z"></path>
+          </svg>
+          <span class="nav-label">Carbon Intelligence</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="analytics" title="Analytics">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 15h14"></path>
+            <path d="M5 15V9"></path>
+            <path d="M9 15V5"></path>
+            <path d="M13 15v-4"></path>
+          </svg>
+          <span class="nav-label">Analytics</span>
+        </button>
+
+        <div class="nav-group-label">Governance</div>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="recommendations" title="Recommendations">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9z"></path>
+            <path d="M7 15h4"></path>
+          </svg>
+          <span class="nav-label">Recommendations</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="reports" title="ESG Reports">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.5 2H4.5a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V6.5L10.5 2z"></path>
+            <polyline points="10.5 2 10.5 6.5 15 6.5"></polyline>
+            <line x1="6" y1="10" x2="12" y2="10"></line>
+            <line x1="6" y1="13" x2="10" y2="13"></line>
+          </svg>
+          <span class="nav-label">ESG Reports</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="settings" title="Settings">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="9" r="2.5"></circle>
+            <path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4"></path>
+          </svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="workspace-meta">
+          <span class="nav-label">Method v1.0.0 · Internal ESG</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Compact Enterprise Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="breadcrumb-root">EcoGen Insight</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current" id="topbar-page-title">Overview</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="period-control" title="Reporting period">
+            <select id="global-period" aria-label="Reporting period">
+              <option value="all">All Time</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+            </select>
+          </div>
+
+          <div class="status-pill" id="health-pill" title="Backend &amp; provider status">
+            <span class="status-dot"></span>
+            <span id="health-label">Connecting</span>
+          </div>
+
+          <div class="workspace-chip" title="Current user">
+            <span class="avatar-initials" id="user-initials">EG</span>
+            <span class="workspace-chip-label" id="user-display-name">Default Workspace</span>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" id="logout-btn" hidden>Sign Out</button>
+          <a href="/login" class="btn btn-secondary btn-sm" id="signin-link">Sign In</a>
+        </div>
+      </header>
+
+      <div class="env-notice" id="mode-banner" hidden>
+        <strong>Demo simulation active:</strong> No live LLM API keys detected. Configure <code>OLLAMA_ENABLED</code>, <code>GROK_API_KEY</code>, or <code>GEMINI_API_KEY</code> in <code>.env</code> and restart the server for live model telemetry.
+      </div>
+
+      <!-- Main Scrollable Content -->
+      <main class="content">
+        <!-- 1. OVERVIEW DASHBOARD -->
+        <section id="tab-overview" class="tab-panel active" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Sustainability Overview</h1>
+              <p class="page-desc">Monitor Gen AI workload volume, estimated environmental footprint, routing efficiency, and data quality.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="ov-refresh-btn">Refresh</button>
+              <button type="button" class="btn btn-primary btn-sm" data-goto="gateway">Open AI Gateway</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="panel kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total AI Requests</span>
+                <span class="tag tag-neutral">recorded</span>
+              </div>
+              <div class="kpi-value" id="ov-kpi-requests">0</div>
+              <div class="kpi-foot" id="ov-kpi-req-split">0 succeeded · 0 failed</div>
+            </div>
+
+            <div class="panel kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Estimated Energy</span>
+                <span class="tag tag-est">estimated</span>
+              </div>
+              <div class="kpi-value" id="ov-kpi-energy">—</div>
+              <div class="kpi-foot">kWh operational inference (incl. PUE)</div>
+            </div>
+
+            <div class="panel kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Estimated CO₂e Emissions</span>
+                <span class="tag tag-est">estimated</span>
+              </div>
+              <div class="kpi-value" id="ov-kpi-carbon">—</div>
+              <div class="kpi-foot" id="ov-kpi-baseline">Baseline: —</div>
+            </div>
+
+            <div class="panel kpi-card kpi-accent">
+              <div class="kpi-head">
+                <span class="kpi-label">Estimated Savings</span>
+                <span class="tag tag-ok">vs baseline</span>
+              </div>
+              <div class="kpi-value accent-text" id="ov-kpi-saved">—</div>
+              <div class="kpi-foot" id="ov-kpi-saved-pct">No baseline comparison yet</div>
+            </div>
+          </div>
+
+          <!-- Sustainability Health Check (A-F Grading) -->
+          <div class="panel" id="ov-health-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Sustainability Health Check</h2>
+                <p class="panel-sub">Automated A–F grading based on recorded logs across energy, cost, renewable grid proxy, and model selection</p>
+              </div>
+              <div class="health-overall">
+                <span class="grade-badge" id="hc-overall-grade">N/A</span>
+                <span class="mono-muted" id="hc-overall-score">— / 100</span>
+              </div>
+            </div>
+
+            <div class="hc-grid" id="hc-pillars-grid">
+              <div class="empty-text">Evaluating workspace health check...</div>
+            </div>
+            <div class="region-note" id="hc-note"></div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>AI Usage &amp; Emissions Trend</h2>
+                  <p class="panel-sub">Daily estimated CO₂e (kg) aggregated from logged requests</p>
+                </div>
+                <span class="tag tag-est">estimated</span>
+              </div>
+              <div id="ov-trend-chart" class="chart-area"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Model Distribution</h2>
+                  <p class="panel-sub">Request share by routed model</p>
+                </div>
+                <span class="tag tag-neutral">SQLite</span>
+              </div>
+              <div id="ov-model-chart" class="chart-area"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Recent Activity</h2>
+                  <p class="panel-sub">Latest routed AI requests with provenance labels</p>
+                </div>
+                <button type="button" class="link-btn" data-goto="analytics">View all →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Request ID</th>
+                      <th>Task</th>
+                      <th>Model</th>
+                      <th>Status</th>
+                      <th class="num">Latency</th>
+                      <th class="num">Est. CO₂e (kg)</th>
+                      <th>Quality</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-recent-tbody">
+                    <tr><td colspan="7" class="empty-cell">No requests recorded yet. Run a prompt in AI Gateway to populate telemetry.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Data Quality</h2>
+                    <p class="panel-sub">Environmental metric provenance</p>
+                  </div>
+                </div>
+                <div id="ov-quality-list" class="simple-list">
+                  <div class="empty-text">No data-quality records available.</div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Top Recommendations</h2>
+                    <p class="panel-sub">Generated from actual usage logs</p>
+                  </div>
+                  <button type="button" class="link-btn" data-goto="recommendations">Review →</button>
+                </div>
+                <div id="ov-recs-preview" class="simple-list">
+                  <div class="empty-text">Recommendations appear once requests are recorded.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. AI GATEWAY (ChatGPT-Style Interface) -->
+        <section id="tab-gateway" class="tab-panel" role="tabpanel">
+          <div class="chatgpt-shell">
+            <div class="chatgpt-main">
+              <!-- Compact Chat Header -->
+              <div class="chatgpt-header">
+                <div class="chatgpt-controls">
+                  <select id="policy-select" name="policy" class="compact-input" title="Routing strategy">
+                    <option value="balanced">Balanced</option>
+                    <option value="eco_first">Eco-First</option>
+                    <option value="quality_first">Quality-First</option>
+                  </select>
+                  <select id="region-select" name="execution_region" class="compact-input" title="Scenario estimation region (not verified physical host)">
+                    <option value="">Region: Global Default</option>
+                  </select>
+                </div>
+                <div class="chatgpt-header-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" id="gw-inspector-toggle">Inspector</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="gw-clear-btn">New Chat</button>
+                </div>
+              </div>
+
+              <!-- Centered Conversation Thread -->
+              <div class="chatgpt-thread" id="gw-thread">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Bottom Sticky Composer -->
+              <div class="chatgpt-composer-wrap">
+                <div class="error-text" id="gw-error" role="alert" style="margin-bottom:6px;text-align:center;"></div>
+                <form id="gateway-form" class="chatgpt-composer">
+                  <textarea
+                    id="prompt-input"
+                    rows="1"
+                    maxlength="8000"
+                    placeholder="Message EcoGen AI..."
+                    required
+                  ></textarea>
+                  <button type="submit" class="chatgpt-send-btn" id="gw-submit-btn" title="Send message" aria-label="Send message">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="10" y1="16" x2="10" y2="4"></line>
+                      <polyline points="5 9 10 4 15 9"></polyline>
+                    </svg>
+                  </button>
+                </form>
+                <div class="chatgpt-disclaimer">
+                  Routed dynamically across configured models · Environmental metrics are labeled <code>estimated</code> or <code>unavailable</code>.
+                </div>
+              </div>
+            </div>
+
+            <!-- Toggleable Routing Decision Inspector Drawer -->
+            <aside class="chatgpt-inspector" id="gw-inspector" hidden>
+              <div class="panel-head">
+                <div>
+                  <h2>Routing Decision</h2>
+                  <p class="panel-sub" id="insp-req-id">No request executed yet</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="gw-inspector-close" style="padding:3px 8px;">Close</button>
+              </div>
+
+              <div id="inspector-empty" class="empty-text">
+                Send a message to inspect the selected model, decision rationale, candidate comparison, and estimated footprint.
+              </div>
+
+              <div id="inspector-body" hidden>
+                <div style="margin-bottom:10px;">
+                  <span class="tag tag-neutral" id="insp-policy-tag">—</span>
+                </div>
+                <div class="detail-grid">
+                  <div class="detail-cell">
+                    <span class="detail-label">Selected Model</span>
+                    <span class="detail-value" id="insp-model">—</span>
+                  </div>
+                  <div class="detail-cell">
+                    <span class="detail-label">Provider · Tier</span>
+                    <span class="detail-value" id="insp-tier">—</span>
+                  </div>
+                  <div class="detail-cell">
+                    <span class="detail-label">Task · Complexity</span>
+                    <span class="detail-value" id="insp-task">—</span>
+                  </div>
+                  <div class="detail-cell">
+                    <span class="detail-label">Router Overhead</span>
+                    <span class="detail-value mono" id="insp-overhead">—</span>
+                  </div>
+                </div>
+
+                <div class="callout-soft" id="insp-reason"></div>
+
+                <div class="metric-strip">
+                  <div class="metric-cell">
+                    <span class="detail-label">Tokens (in / out)</span>
+                    <span class="metric-num" id="insp-tokens">—</span>
+                    <span class="metric-src" id="insp-token-src">—</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="detail-label">Latency</span>
+                    <span class="metric-num" id="insp-latency">—</span>
+                    <span class="metric-src">measured</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="detail-label">Energy</span>
+                    <span class="metric-num" id="insp-energy">—</span>
+                    <span class="metric-src">estimated</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="detail-label">CO₂e Emissions</span>
+                    <span class="metric-num" id="insp-carbon">—</span>
+                    <span class="metric-src">estimated</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="detail-label">Water Use</span>
+                    <span class="metric-num" id="insp-water">—</span>
+                    <span class="metric-src" id="insp-water-src">estimated</span>
+                  </div>
+                  <div class="metric-cell">
+                    <span class="detail-label">Saved vs Baseline</span>
+                    <span class="metric-num accent-text" id="insp-saved">—</span>
+                    <span class="metric-src" id="insp-baseline-src">estimated</span>
+                  </div>
+                </div>
+
+                <div class="region-note" id="insp-region-note"></div>
+
+                <div class="panel-divider"></div>
+                <div class="subhead">Candidate Comparison</div>
+                <div class="table-wrap">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>Model</th>
+                        <th class="num">Score</th>
+                        <th>Pass</th>
+                        <th class="num">CO₂e</th>
+                      </tr>
+                    </thead>
+                    <tbody id="insp-candidates">
+                      <tr><td colspan="4" class="empty-cell">No data yet.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 3. CARBON INTELLIGENCE -->
+        <section id="tab-carbon-map" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Carbon Intelligence</h1>
+              <p class="page-desc">Regional electricity grid carbon intensity via Electricity Maps &amp; Google Maps. Selected regions represent <strong>scenario estimates</strong>, not verified physical host locations.</p>
+            </div>
+            <div class="page-actions">
+              <span class="tag tag-neutral" id="cmap-source-badge">Checking provider</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="cmap-refresh-btn">Refresh Regions</button>
+            </div>
+          </div>
+
+          <div class="env-notice" id="cmap-config-notice" hidden></div>
+
+          <div class="panel toolbar-panel">
+            <div class="toolbar-row">
+              <label class="field inline-field" style="min-width:220px;flex:1;max-width:340px;">
+                <span>Search region or grid zone</span>
+                <input type="text" id="cmap-search" placeholder="Germany, FR, India, CAISO..." />
+              </label>
+              <label class="field inline-field">
+                <span>Quick select</span>
+                <select id="cmap-region-dropdown">
+                  <option value="">Select a region...</option>
+                </select>
+              </label>
+              <div class="cmap-legend" aria-label="Carbon intensity legend">
+                <span class="legend-item"><span class="legend-dot low"></span>Low (&lt;150)</span>
+                <span class="legend-item"><span class="legend-dot medium"></span>Medium (150–350)</span>
+                <span class="legend-item"><span class="legend-dot high"></span>High (&gt;350)</span>
+                <span class="legend-item"><span class="legend-dot unavailable"></span>Unavailable</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmap-grid">
+            <div class="panel cmap-map-panel">
+              <div id="google-map" class="google-map-container" aria-label="Interactive Carbon Intensity Map"></div>
+              <div id="cmap-fallback-grid" class="cmap-fallback-grid" hidden></div>
+            </div>
+
+            <aside class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 id="cmap-det-name">Select a region</h2>
+                  <p class="panel-sub" id="cmap-det-zone">—</p>
+                </div>
+                <span class="tag tag-neutral" id="cmap-det-level">—</span>
+              </div>
+
+              <div class="intensity-readout">
+                <span class="intensity-num" id="cmap-det-value">—</span>
+                <span class="intensity-unit" id="cmap-det-unit">gCO₂e/kWh</span>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-cell">
+                  <span class="detail-label">Data Status</span>
+                  <span class="detail-value" id="cmap-det-status">—</span>
+                </div>
+                <div class="detail-cell">
+                  <span class="detail-label">Updated</span>
+                  <span class="detail-value mono" id="cmap-det-updated">—</span>
+                </div>
+                <div class="detail-cell span-2">
+                  <span class="detail-label">Provider / Source</span>
+                  <span class="detail-value" id="cmap-det-source">—</span>
+                </div>
+              </div>
+
+              <div class="error-text" id="cmap-det-error"></div>
+
+              <div class="panel-divider"></div>
+              <div class="subhead">Workload Emissions Estimate</div>
+              <div class="inline-calc">
+                <label class="field" style="flex:1;">
+                  <span>Energy (kWh)</span>
+                  <input type="number" id="cmap-energy-input" value="0.01" min="0" max="1000000" step="0.001" />
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" id="cmap-calc-btn">Calculate</button>
+              </div>
+              <div class="callout-soft" id="cmap-est-result">
+                Select a region to calculate <code>CO₂e (g) = Energy (kWh) × gCO₂e/kWh</code>.
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm full-width" id="cmap-use-in-chat-btn" disabled>
+                Use as AI Gateway Scenario Region
+              </button>
+            </aside>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Regional Scenario Comparison</h2>
+                <p class="panel-sub">Compare identical workloads across grid zones. Changing scenario region does not physically move hosted LLMs.</p>
+              </div>
+            </div>
+            <div class="toolbar-row" style="margin-bottom:1rem;">
+              <label class="field inline-field">
+                <span>Region A</span>
+                <select id="cmp-zone-a"></select>
+              </label>
+              <label class="field inline-field">
+                <span>Region B</span>
+                <select id="cmp-zone-b"></select>
+              </label>
+              <label class="field inline-field">
+                <span>Region C (optional)</span>
+                <select id="cmp-zone-c"><option value="">None</option></select>
+              </label>
+              <label class="field inline-field">
+                <span>Energy (kWh)</span>
+                <input type="number" id="cmp-energy-input" value="0.05" min="0" max="1000000" step="0.005" />
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="cmp-run-btn">Compare</button>
+            </div>
+            <div id="cmp-summary" class="callout-soft" hidden></div>
+            <div id="cmp-bars" style="margin:0.75rem 0;"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Zone</th>
+                    <th>Region</th>
+                    <th class="num">Intensity (gCO₂e/kWh)</th>
+                    <th>Level</th>
+                    <th class="num">Est. CO₂e (g)</th>
+                    <th>Status</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="cmp-tbody">
+                  <tr><td colspan="7" class="empty-cell">Select regions and click Compare.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ANALYTICS -->
+        <section id="tab-analytics" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Workload Analytics</h1>
+              <p class="page-desc">Detailed model-level impact, token efficiency, latency, and audit log records.</p>
+            </div>
+            <div class="page-actions">
+              <input type="date" id="an-start" class="compact-input" aria-label="Start date" />
+              <input type="date" id="an-end" class="compact-input" aria-label="End date" />
+              <button type="button" class="btn btn-primary btn-sm" id="an-apply-btn">Apply</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="an-reset-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="panel kpi-card">
+              <span class="kpi-label">Avg Response Latency</span>
+              <div class="kpi-value" id="an-latency">—</div>
+              <div class="kpi-foot">Successful requests only</div>
+            </div>
+            <div class="panel kpi-card">
+              <span class="kpi-label">Avg Router Overhead</span>
+              <div class="kpi-value" id="an-overhead">—</div>
+              <div class="kpi-foot">Rule-based analysis + scoring</div>
+            </div>
+            <div class="panel kpi-card">
+              <span class="kpi-label">Estimated Water Use</span>
+              <div class="kpi-value" id="an-water">—</div>
+              <div class="kpi-foot" id="an-water-note">Configurable factor</div>
+            </div>
+            <div class="panel kpi-card">
+              <span class="kpi-label">Failover Events</span>
+              <div class="kpi-value" id="an-fallbacks">0</div>
+              <div class="kpi-foot">Automatic cross-provider switches</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Model Footprint Comparison</h2>
+                <p class="panel-sub">Aggregated usage and estimated environmental impact grouped by model</p>
+              </div>
+              <span class="tag tag-est">estimated</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model ID</th>
+                    <th>Provider</th>
+                    <th class="num">Requests</th>
+                    <th class="num">Success %</th>
+                    <th class="num">Tokens (In / Out)</th>
+                    <th class="num">Avg Latency</th>
+                    <th class="num">Energy (kWh)</th>
+                    <th class="num">CO₂e (kg)</th>
+                    <th class="num">Water (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="an-models-tbody">
+                  <tr><td colspan="9" class="empty-cell">No model records available.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Full Request Audit Log</h2>
+                <p class="panel-sub">Privacy-safe references only — API keys are never persisted</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Timestamp</th>
+                    <th>Task / Complexity</th>
+                    <th>Model</th>
+                    <th>Provider</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th class="num">Latency</th>
+                    <th class="num">Est. CO₂e (kg)</th>
+                    <th>Data Quality</th>
+                  </tr>
+                </thead>
+                <tbody id="an-requests-tbody">
+                  <tr><td colspan="10" class="empty-cell">No audit records found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. RECOMMENDATIONS -->
+        <section id="tab-recommendations" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Sustainability Recommendations</h1>
+              <p class="page-desc">Actionable optimization opportunities derived strictly from recorded workload patterns and routing telemetry.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="rec-refresh-btn">Re-evaluate Logs</button>
+          </div>
+
+          <div id="recommendations-list" class="recs-grid">
+            <div class="panel empty-state-panel">
+              <h3>No recommendations yet</h3>
+              <p class="muted">Execute requests through AI Gateway to let EcoGen Insight detect inefficient routing patterns, repeated prompts, and failover opportunities.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ESG REPORTS -->
+        <section id="tab-reports" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>ESG Reporting</h1>
+              <p class="page-desc">Export deterministic PDF and CSV reports compiled directly from database records.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="download-csv-btn">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="download-pdf-btn">Download PDF Report</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar-row" style="margin-bottom:1.1rem;">
+              <label class="field inline-field">
+                <span>Period Start</span>
+                <input type="date" id="rep-start" />
+              </label>
+              <label class="field inline-field">
+                <span>Period End</span>
+                <input type="date" id="rep-end" />
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="rep-preview-btn">Update Preview</button>
+            </div>
+
+            <div class="kpi-grid report-kpis">
+              <div class="detail-cell">
+                <span class="detail-label">Total Requests</span>
+                <span class="kpi-value small" id="rep-total-req">—</span>
+              </div>
+              <div class="detail-cell">
+                <span class="detail-label">Success / Failed</span>
+                <span class="kpi-value small" id="rep-ok-fail">—</span>
+              </div>
+              <div class="detail-cell">
+                <span class="detail-label">Estimated Energy</span>
+                <span class="kpi-value small" id="rep-energy">—</span>
+              </div>
+              <div class="detail-cell">
+                <span class="detail-label">Estimated CO₂e</span>
+                <span class="kpi-value small" id="rep-carbon">—</span>
+              </div>
+              <div class="detail-cell">
+                <span class="detail-label">Estimated Water</span>
+                <span class="kpi-value small" id="rep-water">—</span>
+              </div>
+              <div class="detail-cell">
+                <span class="detail-label">Savings vs Baseline</span>
+                <span class="kpi-value small accent-text" id="rep-saved">—</span>
+              </div>
+            </div>
+
+            <div class="callout-warn" id="rep-disclaimer">Loading methodology disclaimer...</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Model-Wise Footprint Breakdown</h2>
+                <p class="panel-sub">Totals included in the generated PDF report</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model ID</th>
+                    <th>Provider</th>
+                    <th class="num">Requests</th>
+                    <th class="num">Energy (kWh)</th>
+                    <th class="num">CO₂e (kg)</th>
+                    <th class="num">Water (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-models-tbody">
+                  <tr><td colspan="6" class="empty-cell">No records in selected period.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Methodology &amp; Data Quality</h2>
+                <p class="panel-sub">Included in Section 7–8 of every exported PDF report</p>
+              </div>
+              <span class="tag tag-neutral" id="meth-version">v1.0.0</span>
+            </div>
+            <div id="methodology-content" class="methodology-content"></div>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS -->
+        <section id="tab-settings" class="tab-panel" role="tabpanel">
+          <div class="page-head">
+            <div>
+              <h1>Settings &amp; Model Catalog</h1>
+              <p class="page-desc">Read-only overview of server-side providers, active model profiles, and sustainability parameters. Secrets remain strictly server-side.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Provider Connections</h2>
+                <p class="panel-sub">Configured via server <code>.env</code></p>
+              </div>
+            </div>
+            <div id="settings-providers" class="provider-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Registered Model Profiles</h2>
+                <p class="panel-sub">Live models are automatically preferred over demo simulation profiles when configured.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model ID</th>
+                    <th>Display Name</th>
+                    <th>Provider</th>
+                    <th>Energy Tier</th>
+                    <th>Hosting</th>
+                    <th class="num">Avg Latency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-models-tbody">
+                  <tr><td colspan="7" class="empty-cell">Loading models...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/carbon-map.js"></script>
+</body>
+</html>

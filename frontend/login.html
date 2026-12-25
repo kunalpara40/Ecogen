@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — EcoGen Insight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/auth.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <header class="auth-topbar">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4c-6.5 0-11 3.5-11 10 0 1 .2 1.8.5 2.5C12 16 16 12 16 4Z"></path>
+            <path d="M5 15l6-6"></path>
+          </svg>
+        </span>
+        <span>EcoGen Insight</span>
+      </a>
+      <a href="/" class="back-link">← Back to home</a>
+    </header>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-head">
+          <h1>Sign in to your account</h1>
+          <p>Access your AI sustainability dashboard, routing logs, and ESG reports.</p>
+        </div>
+
+        <div class="auth-error" id="auth-error" role="alert" hidden></div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <label class="field">
+            <span>Work email</span>
+            <input type="email" id="login-email" name="email" placeholder="you@company.com" autocomplete="email" required />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+          </label>
+
+          <button type="submit" class="btn btn-primary" id="login-submit">Sign In</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <button type="button" class="btn btn-demo try-demo-btn" id="demo-btn">Try Demo</button>
+        <p class="demo-hint">One-click reviewer access — explore the full platform without creating an account.</p>
+
+        <p class="auth-switch">
+          Don't have an account? <a href="/signup">Create an account</a>
+        </p>
+      </div>
+    </main>
+
+    <footer class="auth-footer">
+      EcoGen Insight · Passwords are salted and hashed server-side with PBKDF2-SHA256.
+    </footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>
